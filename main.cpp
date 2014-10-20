@@ -16,23 +16,23 @@
  */
 
 #include    "mbed.h"
-#include    "TextLCD_SB1602E.h"
+#include    "SB1602E.h"
 
-#define        TEST_LOOP                    1
-#define        DEFAULT_TIME_INTERVAL        1.0
-#define        DEFAULT_TIME_INTERVAL_PUTx   0.2
+#define     TEST_LOOP                    1
+#define     DEFAULT_TIME_INTERVAL        1.0
+#define     DEFAULT_TIME_INTERVAL_PUTx   0.2
 
-#define        CONTRAST_ADJUST_TEST
-#define        PRINTF_TEST
-#define        CGRAM_FUNCTION_TEST
-#define        PUTS_TEST_WITH_ESCAPE
-#define        PUTS_TEST_WITHOUT_ESCAPE
-#define        PUTC_TEST
+#define     CONTRAST_ADJUST_TEST
+#define     PRINTF_TEST
+#define     CGRAM_FUNCTION_TEST
+#define     PUTS_TEST_WITH_ESCAPE
+#define     PUTS_TEST_WITHOUT_ESCAPE
+#define     PUTC_TEST
+//#define     ICON_TEST  (This has not been tested by Okano, sorry)
 
-
-I2C                i2c( p9, p10 );        // sda, scl
-Serial            pc( USBTX, USBRX ); // tx, rx
-TextLCD_SB1602E    lcd( &i2c );
+Serial  pc( USBTX, USBRX ); // tx, rx
+SB1602E lcd( p9, p10 );     //  SDA, SCL
+//SB1602E lcd( p28, p27 );  //  SDA, SCL
 
 static char    cg[8][8]        =    {// I hope I can improve this bitmap sometime in future (^^;
     { 0x1E, 0x1F, 0x1F, 0x1D, 0x1C, 0x1C, 0x1C, 0x1C },
@@ -51,7 +51,7 @@ void block_pattaern( char direction, char polarity );
 
 
 int main() {
-    lcd.puts( 0, "TextLCD_SB1602E \r" );
+    lcd.puts( 0, "TextLCD SB1602E \r" );
 
     for ( int i = 10; i > 0; i-- ) {
         lcd.printf( 1, "  count down: %2d\r", i );
@@ -68,7 +68,7 @@ void lcd_test( void ) {
     int        i;
 
     pc.printf( "LCD test runing\n" );
-    lcd.contrast( default_Contrast );
+    lcd.contrast( DEFAULT_CONTRAST );
 
 #ifdef CONTRAST_ADJUST_TEST
     pc.printf( "  CONTRAST_ADJUST_TEST\n" );
@@ -92,10 +92,9 @@ void lcd_test( void ) {
             lcd.contrast( i );
             wait ( 0.02 );
         }
-
     }
 
-    lcd.contrast( default_Contrast );
+    lcd.contrast( DEFAULT_CONTRAST );
 
 #endif
 #ifdef PRINTF_TEST
@@ -223,6 +222,19 @@ void lcd_test( void ) {
         lcd.putc( 1, 'A' + i );
         wait( DEFAULT_TIME_INTERVAL_PUTx );
     }
+#endif
+#ifdef ICON_TEST
+    pc.printf( "  ICON_TEST\n" );
+    lcd.clear();
+    lcd.puts( 1, "\x07\x07\x07\x07\x07\x07 puticon()\r" );
+    unsigned short flg = 0;
+    for (i = 0; i < 13; i++) {
+        flg |= (1 << i);
+        lcd.puticon(flg);
+        wait( DEFAULT_TIME_INTERVAL_PUTx );
+    }
+    wait( DEFAULT_TIME_INTERVAL );
+    lcd.puticon(0);
 #endif
 }
 
