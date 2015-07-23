@@ -263,3 +263,4 @@ void block_pattaern( char direction, char polarity ) {
         }
     }
 }
+
